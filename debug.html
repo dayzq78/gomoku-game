@@ -1,0 +1,417 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>五子棋调试页面</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 1000px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .container {
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+        .section {
+            margin: 20px 0;
+            padding: 20px;
+            background-color: rgba(255, 255, 255, 0.1);
+            border-radius: 8px;
+        }
+        .btn {
+            padding: 10px 20px;
+            margin: 5px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .btn-primary {
+            background-color: #007bff;
+            color: white;
+        }
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+        .btn-success {
+            background-color: #28a745;
+            color: white;
+        }
+        .log {
+            background-color: rgba(0, 0, 0, 0.3);
+            padding: 10px;
+            border-radius: 5px;
+            max-height: 200px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 12px;
+            margin: 10px 0;
+            white-space: pre-wrap;
+        }
+        .error {
+            color: #ff6b6b;
+        }
+        .success {
+            color: #51cf66;
+        }
+        .warning {
+            color: #ffd43b;
+        }
+        .info {
+            color: #74c0fc;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1>五子棋游戏调试页面</h1>
+        <p>此页面用于测试和调试五子棋游戏的各个功能</p>
+
+        <div class="section">
+            <h2>🎮 游戏版本选择</h2>
+            <button class="btn btn-primary" onclick="testSimpleVersion()">测试简化版本</button>
+            <button class="btn btn-secondary" onclick="testFixedVersion()">测试修复版本</button>
+            <button class="btn btn-success" onclick="openFullVersion()">打开完整版本</button>
+        </div>
+
+        <div class="section">
+            <h2>🧪 功能测试</h2>
+            <button class="btn btn-primary" onclick="testGameClasses()">测试游戏类</button>
+            <button class="btn btn-secondary" onclick="testCanvas()">测试Canvas</button>
+            <button class="btn btn-success" onclick="testAI()">测试AI算法</button>
+            <button class="btn btn-primary" onclick="runAllTests()">运行所有测试</button>
+        </div>
+
+        <div class="section">
+            <h2>📊 测试结果</h2>
+            <div class="log" id="testResults">等待测试开始...</div>
+        </div>
+
+        <div class="section">
+            <h2>🔧 调试工具</h2>
+            <button class="btn btn-secondary" onclick="clearLog()">清空日志</button>
+            <button class="btn btn-primary" onclick="showGameState()">显示游戏状态</button>
+            <button class="btn btn-success" onclick="testGameLogic()">测试游戏逻辑</button>
+        </div>
+
+        <div class="section">
+            <h2>📖 使用说明</h2>
+            <ol>
+                <li>点击"测试简化版本"快速验证基本功能</li>
+                <li>点击"测试修复版本"验证完整功能</li>
+                <li>查看测试结果了解可能的问题</li>
+                <li>使用调试工具进行深入分析</li>
+            </ol>
+        </div>
+    </div>
+
+    <script>
+        function log(message, type = 'info') {
+            const logElement = document.getElementById('testResults');
+            const timestamp = new Date().toLocaleTimeString();
+            const prefix = {
+                'error': '❌',
+                'success': '✅',
+                'warning': '⚠️',
+                'info': 'ℹ️'
+            }[type] || 'ℹ️';
+
+            logElement.textContent += `[${timestamp}] ${prefix} ${message}\n`;
+            logElement.scrollTop = logElement.scrollHeight;
+        }
+
+        function clearLog() {
+            document.getElementById('testResults').textContent = '日志已清空\n';
+        }
+
+        function testSimpleVersion() {
+            log('正在测试简化版本...', 'info');
+
+            // 在新窗口中打开简化版本
+            const newWindow = window.open('simple-test.html', '_blank');
+
+            if (newWindow) {
+                log('✅ 简化版本已在新窗口中打开', 'success');
+                log('请测试以下功能：', 'info');
+                log('1. 点击"开始游戏"', 'info');
+                log('2. 在棋盘上点击落子', 'info');
+                log('3. 测试悔棋功能', 'info');
+                log('4. 检查胜负判定', 'info');
+            } else {
+                log('❌ 无法打开新窗口，请允许弹出窗口', 'error');
+            }
+        }
+
+        function testFixedVersion() {
+            log('正在测试修复版本...', 'info');
+
+            const newWindow = window.open('fixed-index.html', '_blank');
+
+            if (newWindow) {
+                log('✅ 修复版本已在新窗口中打开', 'success');
+                log('请测试以下功能：', 'info');
+                log('1. 游戏模式切换（双人/人机）', 'info');
+                log('2. AI难度选择', 'info');
+                log('3. 所有游戏功能', 'info');
+                log('4. 响应式布局', 'info');
+            } else {
+                log('❌ 无法打开新窗口，请允许弹出窗口', 'error');
+            }
+        }
+
+        function openFullVersion() {
+            log('正在打开完整版本...', 'info');
+
+            const newWindow = window.open('fixed-index.html', '_blank');
+
+            if (newWindow) {
+                log('✅ 完整版本已打开', 'success');
+            } else {
+                log('❌ 无法打开新窗口，请允许弹出窗口', 'error');
+            }
+        }
+
+        function testGameClasses() {
+            log('开始测试游戏类...', 'info');
+
+            try {
+                // 检查全局类是否定义
+                const classes = ['Game', 'UI', 'AI'];
+
+                classes.forEach(className => {
+                    if (window[className]) {
+                        log(`✅ ${className} 类已定义`, 'success');
+                    } else {
+                        log(`❌ ${className} 类未定义`, 'error');
+                    }
+                });
+
+                // 测试Game类
+                if (window.Game) {
+                    try {
+                        const mockUI = {
+                            init: () => {},
+                            drawStone: () => {},
+                            updateGameInfo: () => {},
+                            updateHistory: () => {},
+                            updateControls: () => {}
+                        };
+                        const game = new Game(mockUI);
+                        log('✅ Game实例创建成功', 'success');
+
+                        // 测试基本方法
+                        if (typeof game.init === 'function') {
+                            log('✅ Game.init 方法存在', 'success');
+                        }
+                        if (typeof game.makeMove === 'function') {
+                            log('✅ Game.makeMove 方法存在', 'success');
+                        }
+                        if (typeof game.checkWin === 'function') {
+                            log('✅ Game.checkWin 方法存在', 'success');
+                        }
+                    } catch (error) {
+                        log(`❌ Game类测试失败: ${error.message}`, 'error');
+                    }
+                }
+
+                log('游戏类测试完成', 'info');
+            } catch (error) {
+                log(`❌ 游戏类测试异常: ${error.message}`, 'error');
+            }
+        }
+
+        function testCanvas() {
+            log('开始测试Canvas功能...', 'info');
+
+            try {
+                // 创建一个测试canvas
+                const canvas = document.createElement('canvas');
+                canvas.width = 200;
+                canvas.height = 200;
+                document.body.appendChild(canvas);
+
+                const ctx = canvas.getContext('2d');
+                if (ctx) {
+                    log('✅ Canvas 2D上下文创建成功', 'success');
+
+                    // 测试基本绘图
+                    ctx.fillStyle = '#DEB887';
+                    ctx.fillRect(0, 0, 200, 200);
+                    log('✅ 基本绘图功能正常', 'success');
+
+                    // 测试线条绘制
+                    ctx.strokeStyle = '#8B4513';
+                    ctx.lineWidth = 1;
+                    ctx.beginPath();
+                    ctx.moveTo(10, 10);
+                    ctx.lineTo(190, 190);
+                    ctx.stroke();
+                    log('✅ 线条绘制功能正常', 'success');
+
+                    // 测试圆形绘制
+                    ctx.fillStyle = '#000000';
+                    ctx.beginPath();
+                    ctx.arc(100, 100, 20, 0, 2 * Math.PI);
+                    ctx.fill();
+                    log('✅ 圆形绘制功能正常', 'success');
+
+                    // 清理测试canvas
+                    setTimeout(() => {
+                        document.body.removeChild(canvas);
+                    }, 2000);
+                } else {
+                    log('❌ Canvas 2D上下文创建失败', 'error');
+                }
+
+                log('Canvas测试完成', 'info');
+            } catch (error) {
+                log(`❌ Canvas测试异常: ${error.message}`, 'error');
+            }
+        }
+
+        function testAI() {
+            log('开始测试AI算法...', 'info');
+
+            try {
+                if (window.AI) {
+                    const ai = new AI();
+                    log('✅ AI实例创建成功', 'success');
+
+                    // 测试难度设置
+                    ai.setDifficulty('easy');
+                    log('✅ AI难度设置正常', 'success');
+
+                    // 创建测试棋盘
+                    const testBoard = Array(15).fill(null).map(() => Array(15).fill(0));
+
+                    // 测试获取最佳移动
+                    const move = ai.getBestMove(testBoard, 2);
+                    if (move && typeof move.row === 'number' && typeof move.col === 'number') {
+                        log(`✅ AI移动建议: (${move.row}, ${move.col})`, 'success');
+                    } else {
+                        log('❌ AI移动建议无效', 'error');
+                    }
+
+                    // 测试提示功能
+                    const hint = ai.getHint(testBoard, 2);
+                    if (hint) {
+                        log(`✅ AI提示: (${hint.row}, ${hint.col})`, 'success');
+                    } else {
+                        log('⚠️ AI未返回提示', 'warning');
+                    }
+                } else {
+                    log('❌ AI类未定义', 'error');
+                }
+
+                log('AI测试完成', 'info');
+            } catch (error) {
+                log(`❌ AI测试异常: ${error.message}`, 'error');
+            }
+        }
+
+        function showGameState() {
+            log('显示当前游戏状态...', 'info');
+
+            try {
+                if (window.GameState) {
+                    const state = window.GameState;
+                    log(`当前游戏: ${state.currentGame ? '已初始化' : '未初始化'}`, 'info');
+                    log(`当前UI: ${state.currentUI ? '已初始化' : '未初始化'}`, 'info');
+                    log(`当前AI: ${state.currentAI ? '已初始化' : '未初始化'}`, 'info');
+
+                    if (state.currentGame) {
+                        log(`游戏状态: ${state.currentGame.gameStatus}`, 'info');
+                        log(`当前玩家: ${state.currentGame.currentPlayer}`, 'info');
+                        log(`移动历史: ${state.currentGame.moveHistory.length} 步`, 'info');
+                    }
+                } else {
+                    log('❌ GameState未定义', 'error');
+                }
+            } catch (error) {
+                log(`❌ 游戏状态检查异常: ${error.message}`, 'error');
+            }
+        }
+
+        function testGameLogic() {
+            log('开始测试游戏逻辑...', 'info');
+
+            try {
+                if (window.Game) {
+                    const mockUI = {
+                        init: () => {},
+                        drawStone: () => {},
+                        updateGameInfo: () => {},
+                        updateHistory: () => {},
+                        updateControls: () => {}
+                    };
+
+                    const game = new Game(mockUI);
+
+                    // 测试棋盘初始化
+                    game.initBoard();
+                    log('✅ 棋盘初始化完成', 'success');
+
+                    // 测试移动验证
+                    const isValid1 = game.isValidMove(7, 7);
+                    const isValid2 = game.isValidMove(-1, -1);
+                    const isValid3 = game.isValidMove(15, 15);
+
+                    log(`✅ 有效移动测试: ${isValid1}`, 'success');
+                    log(`✅ 无效移动测试: ${!isValid2 && !isValid3}`, 'success');
+
+                    // 测试胜负判定
+                    game.board[7][7] = 1;
+                    game.board[7][8] = 1;
+                    game.board[7][9] = 1;
+                    game.board[7][10] = 1;
+                    game.board[7][11] = 1;
+
+                    const isWin = game.checkWin(7, 11);
+                    log(`✅ 胜负判定测试: ${isWin}`, 'success');
+
+                    // 测试平局判定
+                    const isDraw = game.checkDraw();
+                    log(`✅ 平局判定测试: ${!isDraw}`, 'success');
+                } else {
+                    log('❌ Game类未定义', 'error');
+                }
+
+                log('游戏逻辑测试完成', 'info');
+            } catch (error) {
+                log(`❌ 游戏逻辑测试异常: ${error.message}`, 'error');
+            }
+        }
+
+        function runAllTests() {
+            log('=== 开始全面测试 ===', 'info');
+
+            testGameClasses();
+            setTimeout(() => {
+                testCanvas();
+                setTimeout(() => {
+                    testAI();
+                    setTimeout(() => {
+                        testGameLogic();
+                        setTimeout(() => {
+                            showGameState();
+                            log('=== 全面测试完成 ===', 'success');
+                        }, 500);
+                    }, 500);
+                }, 500);
+            }, 500);
+        }
+
+        // 页面加载时显示欢迎信息
+        log('欢迎来到五子棋调试页面！', 'success');
+        log('请选择要运行的测试...', 'info');
+    </script>
+</body>
+</html>

@@ -1,0 +1,185 @@
+﻿<!DOCTYPE html>
+<html lang="zh-CN"><head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>浜斿瓙妫嬫父鎴?/title>
+    <meta name="description" content="缁忓吀浜斿瓙妫嬫父鎴忥紝鏀寔浜烘満瀵规垬鍜屽弻浜哄鎴?>
+
+    <!-- 棰勫姞杞藉叧閿祫婧?-->
+    <link rel="preload" href="css/style.css" as="style">
+    <link rel="preload" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css" as="style">
+
+    <!-- 鏍峰紡鏂囦欢 -->
+    <link rel="stylesheet" href="css/style.css">
+
+    <!-- 瀛椾綋鍥炬爣 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <!-- 缃戠珯鍥炬爣 -->
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+</head>
+<body>
+    <!-- 娓告垙瀹瑰櫒 -->
+    <div class="game-container">
+        <!-- 娓告垙澶撮儴 -->
+        <header class="game-header">
+            <h1 class="game-title">
+                <i class="fas fa-circle"></i>
+                浜斿瓙妫嬫父鎴?
+            </h1>
+            <div class="game-controls">
+                <button class="btn btn--primary" id="newGameBtn">
+                    <i class="fas fa-play"></i>
+                    鏂版父鎴?
+                </button>
+                <button class="btn btn--secondary" id="resetBtn">
+                    <i class="fas fa-redo"></i>
+                    閲嶇疆
+                </button>
+            </div>
+        </header>
+
+        <!-- 娓告垙涓讳綋 -->
+        <main class="game-main">
+            <!-- 娓告垙淇℃伅闈㈡澘 -->
+            <div class="game-info">
+                <div class="player-info">
+                    <div class="player black-player" id="blackPlayer">
+                        <div class="player-avatar">
+                            <div class="stone black"></div>
+                        </div>
+                        <div class="player-details">
+                            <h3>榛戞</h3>
+                            <p class="player-type">鐜╁</p>
+                        </div>
+                        <div class="player-status" id="blackStatus">绛夊緟涓?..</div>
+                    </div>
+
+                    <div class="game-status">
+                        <div class="current-turn" id="currentTurn">
+                            <i class="fas fa-hand-point-down"></i>
+                            榛戞鍥炲悎
+                        </div>
+                        <div class="move-count">
+                            姝ユ暟: <span id="moveCount">0</span>
+                        </div>
+                    </div>
+
+                    <div class="player white-player" id="whitePlayer">
+                        <div class="player-avatar">
+                            <div class="stone white"></div>
+                        </div>
+                        <div class="player-details">
+                            <h3>鐧芥</h3>
+                            <p class="player-type" id="whitePlayerType">鐜╁</p>
+                        </div>
+                        <div class="player-status" id="whiteStatus">绛夊緟涓?..</div>
+                    </div>
+                </div>
+
+                <!-- 娓告垙璁剧疆 -->
+                <div class="game-settings">
+                    <h3>娓告垙璁剧疆</h3>
+                    <div class="setting-group">
+                        <label>
+                            <input type="radio" name="gameMode" value="pvp" checked="">
+                            鍙屼汉瀵规垬
+                        </label>
+                        <label>
+                            <input type="radio" name="gameMode" value="pve">
+                            浜烘満瀵规垬
+                        </label>
+                    </div>
+                    <div class="setting-group">
+                        <label for="difficulty">AI闅惧害:</label>
+                        <select id="difficulty" disabled="">
+                            <option value="easy">绠€鍗?/option>
+                            <option value="medium">涓瓑</option>
+                            <option value="hard">鍥伴毦</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 娓告垙妫嬬洏 -->
+            <div class="game-board-container">
+                <div class="board-wrapper">
+                    <canvas id="gameBoard" width="600" height="600" class="game-board"></canvas>
+                </div>
+                <div class="board-coordinates">
+                    <div class="coord-x">
+                        <!-- X杞村潗鏍囧皢閫氳繃JavaScript鐢熸垚 -->
+                    </div>
+                    <div class="coord-y">
+                        <!-- Y杞村潗鏍囧皢閫氳繃JavaScript鐢熸垚 -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 娓告垙鍘嗗彶 -->
+            <div class="game-history">
+                <h3>娓告垙鍘嗗彶</h3>
+                <div class="history-controls">
+                    <button class="btn btn--small" id="undoBtn" disabled="">
+                        <i class="fas fa-undo"></i>
+                        鎮旀
+                    </button>
+                    <button class="btn btn--small" id="hintBtn">
+                        <i class="fas fa-lightbulb"></i>
+                        鎻愮ず
+                    </button>
+                </div>
+                <div class="history-list" id="historyList">
+                    <div class="history-empty">鏆傛棤妫嬫璁板綍</div>
+                </div>
+            </div>
+        </main>
+
+        <!-- 娓告垙妯℃€佹 -->
+        <div class="modal" id="gameModal">
+            <div class="modal-overlay"></div>
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 id="modalTitle">娓告垙缁撴潫</h2>
+                    <button class="modal-close" id="modalClose">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="game-result" id="gameResult">
+                        <!-- 娓告垙缁撴灉灏嗛€氳繃JavaScript鍔ㄦ€佺敓鎴?-->
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn--primary" id="playAgainBtn">
+                        <i class="fas fa-play"></i>
+                        鍐嶆潵涓€灞€
+                    </button>
+                    <button class="btn btn--secondary" id="closeModalBtn">
+                        鍏抽棴
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 椤佃剼 -->
+        <footer class="game-footer">
+            <div class="game-rules">
+                <h3>娓告垙瑙勫垯</h3>
+                <ul>
+                    <li>榛戞鍏堣锛屽弻鏂硅疆娴佽惤瀛?/li>
+                    <li>鐜囧厛褰㈡垚浜斿瓙杩炵嚎鑰呰幏鑳?/li>
+                    <li>杩炵嚎鍙互鏄í銆佺珫銆佹枩浠绘剰鏂瑰悜</li>
+                    <li>鏀寔鎮旀鍜屾彁绀哄姛鑳?/li>
+                </ul>
+            </div>
+            <div class="game-about">
+                <p>漏 2024 浜斿瓙妫嬫父鎴? 浣跨敤HTML5 Canvas鍜孞avaScript寮€鍙?</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- JavaScript鏂囦欢 -->
+    <script type="module" src="js/main.js"></script>
+
+</body></html>

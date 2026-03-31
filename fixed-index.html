@@ -1,0 +1,183 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>五子棋游戏</title>
+    <meta name="description" content="经典五子棋游戏，支持人机对战和双人对战">
+
+    <!-- 样式文件 -->
+    <link rel="stylesheet" href="css/style.css">
+
+    <!-- 字体图标 -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0/css/all.min.css">
+
+    <!-- 网站图标 -->
+    <link rel="icon" type="image/x-icon" href="favicon.ico">
+</head>
+<body>
+    <!-- 游戏容器 -->
+    <div class="game-container">
+        <!-- 游戏头部 -->
+        <header class="game-header">
+            <h1 class="game-title">
+                <i class="fas fa-circle"></i>
+                五子棋游戏
+            </h1>
+            <div class="game-controls">
+                <button class="btn btn--primary" id="newGameBtn">
+                    <i class="fas fa-play"></i>
+                    新游戏
+                </button>
+                <button class="btn btn--secondary" id="resetBtn">
+                    <i class="fas fa-redo"></i>
+                    重置
+                </button>
+            </div>
+        </header>
+
+        <!-- 游戏主体 -->
+        <main class="game-main">
+            <!-- 游戏信息面板 -->
+            <div class="game-info">
+                <div class="player-info">
+                    <div class="player black-player" id="blackPlayer">
+                        <div class="player-avatar">
+                            <div class="stone black"></div>
+                        </div>
+                        <div class="player-details">
+                            <h3>黑棋</h3>
+                            <p class="player-type">玩家</p>
+                        </div>
+                        <div class="player-status" id="blackStatus">等待中...</div>
+                    </div>
+
+                    <div class="game-status">
+                        <div class="current-turn" id="currentTurn">
+                            <i class="fas fa-hand-point-down"></i>
+                            黑棋回合
+                        </div>
+                        <div class="move-count">
+                            步数: <span id="moveCount">0</span>
+                        </div>
+                    </div>
+
+                    <div class="player white-player" id="whitePlayer">
+                        <div class="player-avatar">
+                            <div class="stone white"></div>
+                        </div>
+                        <div class="player-details">
+                            <h3>白棋</h3>
+                            <p class="player-type" id="whitePlayerType">玩家</p>
+                        </div>
+                        <div class="player-status" id="whiteStatus">等待中...</div>
+                    </div>
+                </div>
+
+                <!-- 游戏设置 -->
+                <div class="game-settings">
+                    <h3>游戏设置</h3>
+                    <div class="setting-group">
+                        <label>
+                            <input type="radio" name="gameMode" value="pvp" checked>
+                            双人对战
+                        </label>
+                        <label>
+                            <input type="radio" name="gameMode" value="pve">
+                            人机对战
+                        </label>
+                    </div>
+                    <div class="setting-group">
+                        <label for="difficulty">AI难度:</label>
+                        <select id="difficulty" disabled>
+                            <option value="easy">简单</option>
+                            <option value="medium">中等</option>
+                            <option value="hard">困难</option>
+                        </select>
+                    </div>
+                </div>
+            </div>
+
+            <!-- 游戏棋盘 -->
+            <div class="game-board-container">
+                <div class="board-wrapper">
+                    <canvas id="gameBoard" width="600" height="600" class="game-board"></canvas>
+                </div>
+                <div class="board-coordinates">
+                    <div class="coord-x">
+                        <!-- X轴坐标将通过JavaScript生成 -->
+                    </div>
+                    <div class="coord-y">
+                        <!-- Y轴坐标将通过JavaScript生成 -->
+                    </div>
+                </div>
+            </div>
+
+            <!-- 游戏历史 -->
+            <div class="game-history">
+                <h3>游戏历史</h3>
+                <div class="history-controls">
+                    <button class="btn btn--small" id="undoBtn" disabled>
+                        <i class="fas fa-undo"></i>
+                        悔棋
+                    </button>
+                    <button class="btn btn--small" id="hintBtn">
+                        <i class="fas fa-lightbulb"></i>
+                        提示
+                    </button>
+                </div>
+                <div class="history-list" id="historyList">
+                    <div class="history-empty">暂无棋步记录</div>
+                </div>
+            </div>
+        </main>
+
+        <!-- 游戏模态框 -->
+        <div class="modal" id="gameModal">
+            <div class="modal-overlay"></div>
+            <div class="modal-content">
+                <div class="modal-header">
+                    <h2 id="modalTitle">游戏结束</h2>
+                    <button class="modal-close" id="modalClose">
+                        <i class="fas fa-times"></i>
+                    </button>
+                </div>
+                <div class="modal-body">
+                    <div class="game-result" id="gameResult">
+                        <!-- 游戏结果将通过JavaScript动态生成 -->
+                    </div>
+                </div>
+                <div class="modal-footer">
+                    <button class="btn btn--primary" id="playAgainBtn">
+                        <i class="fas fa-play"></i>
+                        再来一局
+                    </button>
+                    <button class="btn btn--secondary" id="closeModalBtn">
+                        关闭
+                    </button>
+                </div>
+            </div>
+        </div>
+
+        <!-- 页脚 -->
+        <footer class="game-footer">
+            <div class="game-rules">
+                <h3>游戏规则</h3>
+                <ul>
+                    <li>黑棋先行，双方轮流落子</li>
+                    <li>率先形成五子连线者获胜</li>
+                    <li>连线可以是横、竖、斜任意方向</li>
+                    <li>支持悔棋和提示功能</li>
+                </ul>
+            </div>
+            <div class="game-about">
+                <p>&copy; 2024 五子棋游戏. 使用HTML5 Canvas和JavaScript开发.</p>
+            </div>
+        </footer>
+    </div>
+
+    <!-- JavaScript文件：兼容直接双击打开和本地预览 -->
+    <script defer src="js/standalone.js"></script>
+    <script defer src="quick-test.js"></script>
+</body>
+</html>

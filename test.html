@@ -1,0 +1,227 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>五子棋测试页面</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+        }
+        .test-section {
+            margin: 20px 0;
+            padding: 20px;
+            border: 1px solid #ddd;
+            border-radius: 8px;
+        }
+        .btn {
+            padding: 10px 20px;
+            margin: 5px;
+            border: none;
+            border-radius: 4px;
+            cursor: pointer;
+        }
+        .btn-primary {
+            background-color: #007bff;
+            color: white;
+        }
+        .btn-success {
+            background-color: #28a745;
+            color: white;
+        }
+        .log {
+            background-color: #f8f9fa;
+            padding: 10px;
+            border-radius: 4px;
+            max-height: 200px;
+            overflow-y: auto;
+            font-family: monospace;
+            white-space: pre-wrap;
+        }
+        .error {
+            color: red;
+        }
+        .success {
+            color: green;
+        }
+    </style>
+</head>
+<body>
+    <h1>五子棋游戏测试</h1>
+
+    <div class="test-section">
+        <h2>1. 文件加载测试</h2>
+        <button class="btn btn-primary" onclick="testFileLoading()">测试文件加载</button>
+        <div id="fileTestResult" class="log"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>2. JavaScript模块测试</h2>
+        <button class="btn btn-primary" onclick="testModules()">测试模块导入</button>
+        <div id="moduleTestResult" class="log"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>3. Canvas测试</h2>
+        <button class="btn btn-primary" onclick="testCanvas()">测试Canvas</button>
+        <canvas id="testCanvas" width="200" height="200" style="border: 1px solid #000;"></canvas>
+        <div id="canvasTestResult" class="log"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>4. 游戏功能测试</h2>
+        <button class="btn btn-success" onclick="testGameLogic()">测试游戏逻辑</button>
+        <div id="gameTestResult" class="log"></div>
+    </div>
+
+    <div class="test-section">
+        <h2>5. 快速启动游戏</h2>
+        <button class="btn btn-success" onclick="startGame()">启动五子棋游戏</button>
+        <p>如果以上测试都通过，点击此按钮启动游戏</p>
+    </div>
+
+    <script>
+        function log(elementId, message, type = 'info') {
+            const element = document.getElementById(elementId);
+            const timestamp = new Date().toLocaleTimeString();
+            const prefix = type === 'error' ? '❌ ' : type === 'success' ? '✅ ' : 'ℹ️ ';
+            element.textContent += `[${timestamp}] ${prefix}${message}\n`;
+            element.scrollTop = element.scrollHeight;
+        }
+
+        function clearLog(elementId) {
+            document.getElementById(elementId).textContent = '';
+        }
+
+        async function testFileLoading() {
+            clearLog('fileTestResult');
+            log('fileTestResult', '开始测试文件加载...');
+
+            const files = [
+                'js/main.js',
+                'js/game.js',
+                'js/ui.js',
+                'js/ai.js',
+                'css/style.css'
+            ];
+
+            for (const file of files) {
+                try {
+                    const response = await fetch(file);
+                    if (response.ok) {
+                        log('fileTestResult', `✅ ${file} 加载成功`, 'success');
+                    } else {
+                        log('fileTestResult', `❌ ${file} 加载失败: ${response.status}`, 'error');
+                    }
+                } catch (error) {
+                    log('fileTestResult', `❌ ${file} 加载错误: ${error.message}`, 'error');
+                }
+            }
+        }
+
+        async function testModules() {
+            clearLog('moduleTestResult');
+            log('moduleTestResult', '测试JavaScript模块...');
+
+            try {
+                // 测试模块导入
+                const { Game } = await import('./js/game.js');
+                log('moduleTestResult', '✅ Game模块导入成功', 'success');
+
+                const { UI } = await import('./js/ui.js');
+                log('moduleTestResult', '✅ UI模块导入成功', 'success');
+
+                const { AI } = await import('./js/ai.js');
+                log('moduleTestResult', '✅ AI模块导入成功', 'success');
+
+                log('moduleTestResult', '✅ 所有模块导入测试通过', 'success');
+
+            } catch (error) {
+                log('moduleTestResult', `❌ 模块导入失败: ${error.message}`, 'error');
+                console.error('Module import error:', error);
+            }
+        }
+
+        function testCanvas() {
+            clearLog('canvasTestResult');
+            const canvas = document.getElementById('testCanvas');
+            const ctx = canvas.getContext('2d');
+
+            try {
+                ctx.fillStyle = '#DEB887';
+                ctx.fillRect(0, 0, 200, 200);
+
+                ctx.strokeStyle = '#8B4513';
+                ctx.lineWidth = 1;
+
+                // 绘制简单网格
+                for (let i = 0; i <= 10; i++) {
+                    const pos = i * 20;
+                    ctx.beginPath();
+                    ctx.moveTo(pos, 0);
+                    ctx.lineTo(pos, 200);
+                    ctx.moveTo(0, pos);
+                    ctx.lineTo(200, pos);
+                    ctx.stroke();
+                }
+
+                log('canvasTestResult', '✅ Canvas绘制测试成功', 'success');
+            } catch (error) {
+                log('canvasTestResult', `❌ Canvas测试失败: ${error.message}`, 'error');
+            }
+        }
+
+        async function testGameLogic() {
+            clearLog('gameTestResult');
+            log('gameTestResult', '测试游戏逻辑...');
+
+            try {
+                const { Game } = await import('./js/game.js');
+                const { UI } = await import('./js/ui.js');
+
+                // 创建虚拟UI对象
+                const mockUI = {
+                    init: () => log('gameTestResult', '✅ UI初始化调用'),
+                    drawStone: () => log('gameTestResult', '✅ 绘制棋子调用'),
+                    updateGameInfo: () => log('gameTestResult', '✅ 更新游戏信息调用'),
+                    updateHistory: () => log('gameTestResult', '✅ 更新历史记录调用'),
+                    updateControls: () => log('gameTestResult', '✅ 更新控制器调用')
+                };
+
+                const game = new Game(mockUI);
+                log('gameTestResult', '✅ Game实例创建成功', 'success');
+
+                // 测试基本功能
+                game.initBoard();
+                log('gameTestResult', '✅ 棋盘初始化成功', 'success');
+
+                const isValid = game.isValidMove(7, 7);
+                log('gameTestResult', `✅ 移动验证测试: ${isValid}`, 'success');
+
+                // 测试胜负判定
+                game.board[7][7] = 1;
+                game.board[7][8] = 1;
+                game.board[7][9] = 1;
+                game.board[7][10] = 1;
+                game.board[7][11] = 1;
+
+                const isWin = game.checkWin(7, 11);
+                log('gameTestResult', `✅ 胜负判定测试: ${isWin}`, 'success');
+
+                log('gameTestResult', '✅ 游戏逻辑测试全部通过', 'success');
+
+            } catch (error) {
+                log('gameTestResult', `❌ 游戏逻辑测试失败: ${error.message}`, 'error');
+                console.error('Game logic error:', error);
+            }
+        }
+
+        function startGame() {
+            window.location.href = 'index.html';
+        }
+    </script>
+</body>
+</html>

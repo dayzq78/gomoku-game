@@ -1,0 +1,411 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>五子棋简单测试</title>
+    <style>
+        body {
+            font-family: Arial, sans-serif;
+            max-width: 800px;
+            margin: 0 auto;
+            padding: 20px;
+            background: linear-gradient(135deg, #667eea 0%, #764ba2 100%);
+            color: white;
+        }
+        .container {
+            background-color: rgba(255, 255, 255, 0.1);
+            padding: 20px;
+            border-radius: 10px;
+            backdrop-filter: blur(10px);
+        }
+        .game-board {
+            background-color: #DEB887;
+            border: 2px solid #8B4513;
+            margin: 20px auto;
+            display: block;
+            cursor: crosshair;
+        }
+        .controls {
+            text-align: center;
+            margin: 20px 0;
+        }
+        .btn {
+            padding: 10px 20px;
+            margin: 5px;
+            border: none;
+            border-radius: 5px;
+            cursor: pointer;
+            font-size: 16px;
+        }
+        .btn-primary {
+            background-color: #007bff;
+            color: white;
+        }
+        .btn-secondary {
+            background-color: #6c757d;
+            color: white;
+        }
+        .status {
+            text-align: center;
+            margin: 10px 0;
+            font-size: 18px;
+            font-weight: bold;
+        }
+        .log {
+            background-color: rgba(0, 0, 0, 0.3);
+            padding: 10px;
+            border-radius: 5px;
+            max-height: 150px;
+            overflow-y: auto;
+            font-family: monospace;
+            font-size: 12px;
+            margin: 10px 0;
+        }
+    </style>
+</head>
+<body>
+    <div class="container">
+        <h1 style="text-align: center;">五子棋简单测试</h1>
+
+        <div class="status" id="gameStatus">游戏状态: 等待开始</div>
+
+        <canvas id="gameBoard" width="600" height="600" class="game-board"></canvas>
+
+        <div class="controls">
+            <button class="btn btn-primary" onclick="startGame()">开始游戏</button>
+            <button class="btn btn-secondary" onclick="resetGame()">重置</button>
+            <button class="btn btn-secondary" onclick="undoMove()">悔棋</button>
+        </div>
+
+        <div class="log" id="gameLog">游戏日志:</div>
+
+        <div style="text-align: center; margin-top: 20px;">
+            <a href="index.html" style="color: white;">返回完整版本</a>
+        </div>
+    </div>
+
+    <script>
+        class SimpleGomoku {
+            constructor() {
+                this.canvas = document.getElementById('gameBoard');
+                this.ctx = this.canvas.getContext('2d');
+                this.boardSize = 15;
+                this.cellSize = 40;
+                this.margin = 20;
+                this.board = [];
+                this.currentPlayer = 1; // 1: 黑棋, 2: 白棋
+                this.gameStatus = 'waiting';
+                this.moveHistory = [];
+
+                this.initBoard();
+                this.drawBoard();
+                this.bindEvents();
+            }
+
+            log(message) {
+                const logElement = document.getElementById('gameLog');
+                const timestamp = new Date().toLocaleTimeString();
+                logElement.textContent += `[${timestamp}] ${message}\n`;
+                logElement.scrollTop = logElement.scrollHeight;
+            }
+
+            initBoard() {
+                this.board = Array(this.boardSize).fill(null).map(() =>
+                    Array(this.boardSize).fill(0)
+                );
+                this.log('棋盘初始化完成');
+            }
+
+            drawBoard() {
+                // 清空画布
+                this.ctx.clearRect(0, 0, this.canvas.width, this.canvas.height);
+
+                // 绘制棋盘背景
+                this.ctx.fillStyle = '#DEB887';
+                this.ctx.fillRect(0, 0, this.canvas.width, this.canvas.height);
+
+                // 绘制网格线
+                this.ctx.strokeStyle = '#8B4513';
+                this.ctx.lineWidth = 1;
+
+                for (let i = 0; i < this.boardSize; i++) {
+                    const pos = this.margin + i * this.cellSize;
+
+                    // 垂直线
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(pos, this.margin);
+                    this.ctx.lineTo(pos, this.canvas.height - this.margin);
+                    this.ctx.stroke();
+
+                    // 水平线
+                    this.ctx.beginPath();
+                    this.ctx.moveTo(this.margin, pos);
+                    this.ctx.lineTo(this.canvas.width - this.margin, pos);
+                    this.ctx.stroke();
+                }
+
+                // 绘制天元和星位
+                const starPoints = [[3, 3], [3, 11], [7, 7], [11, 3], [11, 11]];
+                this.ctx.fillStyle = '#8B4513';
+                starPoints.forEach(([row, col]) => {
+                    const x = this.margin + col * this.cellSize;
+                    const y = this.margin + row * this.cellSize;
+                    this.ctx.beginPath();
+                    this.ctx.arc(x, y, 3, 0, 2 * Math.PI);
+                    this.ctx.fill();
+                });
+
+                // 重新绘制所有棋子
+                for (let row = 0; row < this.boardSize; row++) {
+                    for (let col = 0; col < this.boardSize; col++) {
+                        if (this.board[row][col] !== 0) {
+                            this.drawStone(row, col, this.board[row][col]);
+                        }
+                    }
+                }
+            }
+
+            drawStone(row, col, player) {
+                const x = this.margin + col * this.cellSize;
+                const y = this.margin + row * this.cellSize;
+                const radius = this.cellSize * 0.4;
+
+                // 绘制棋子阴影
+                this.ctx.fillStyle = 'rgba(0, 0, 0, 0.3)';
+                this.ctx.beginPath();
+                this.ctx.arc(x + 2, y + 2, radius, 0, 2 * Math.PI);
+                this.ctx.fill();
+
+                // 绘制棋子
+                if (player === 1) {
+                    // 黑棋
+                    const gradient = this.ctx.createRadialGradient(
+                        x - radius * 0.3, y - radius * 0.3, 0,
+                        x, y, radius
+                    );
+                    gradient.addColorStop(0, '#666666');
+                    gradient.addColorStop(1, '#000000');
+                    this.ctx.fillStyle = gradient;
+                } else {
+                    // 白棋
+                    const gradient = this.ctx.createRadialGradient(
+                        x - radius * 0.3, y - radius * 0.3, 0,
+                        x, y, radius
+                    );
+                    gradient.addColorStop(0, '#ffffff');
+                    gradient.addColorStop(1, '#cccccc');
+                    this.ctx.fillStyle = gradient;
+                }
+
+                this.ctx.beginPath();
+                this.ctx.arc(x, y, radius, 0, 2 * Math.PI);
+                this.ctx.fill();
+
+                // 绘制棋子边框
+                this.ctx.strokeStyle = player === 1 ? '#333333' : '#999999';
+                this.ctx.lineWidth = 1;
+                this.ctx.stroke();
+            }
+
+            bindEvents() {
+                this.canvas.addEventListener('click', (e) => this.handleClick(e));
+            }
+
+            handleClick(e) {
+                if (this.gameStatus !== 'playing') {
+                    this.log('游戏未开始，请先点击开始游戏');
+                    return;
+                }
+
+                const rect = e.target.getBoundingClientRect();
+                const x = e.clientX - rect.left;
+                const y = e.clientY - rect.top;
+
+                const col = Math.round((x - this.margin) / this.cellSize);
+                const row = Math.round((y - this.margin) / this.cellSize);
+
+                if (this.isValidMove(row, col)) {
+                    this.makeMove(row, col);
+                } else {
+                    this.log(`无效移动: (${row}, ${col})`);
+                }
+            }
+
+            isValidMove(row, col) {
+                return row >= 0 && row < this.boardSize &&
+                       col >= 0 && col < this.boardSize &&
+                       this.board[row][col] === 0;
+            }
+
+            makeMove(row, col) {
+                // 落子
+                this.board[row][col] = this.currentPlayer;
+                this.moveHistory.push({ row, col, player: this.currentPlayer });
+
+                this.log(`${this.currentPlayer === 1 ? '黑棋' : '白棋'}下在 (${row}, ${col})`);
+
+                // 重绘棋盘
+                this.drawBoard();
+
+                // 检查游戏是否结束
+                if (this.checkWin(row, col)) {
+                    this.endGame(this.currentPlayer);
+                    return;
+                }
+
+                // 检查是否平局
+                if (this.checkDraw()) {
+                    this.endGame(0);
+                    return;
+                }
+
+                // 切换玩家
+                this.currentPlayer = this.currentPlayer === 1 ? 2 : 1;
+                this.updateStatus();
+            }
+
+            checkWin(row, col) {
+                const player = this.board[row][col];
+                const directions = [
+                    [0, 1],   // 水平
+                    [1, 0],   // 垂直
+                    [1, 1],   // 对角线
+                    [1, -1]   // 反对角线
+                ];
+
+                for (const [dx, dy] of directions) {
+                    let count = 1;
+
+                    // 向一个方向检查
+                    for (let i = 1; i < 5; i++) {
+                        const newRow = row + dx * i;
+                        const newCol = col + dy * i;
+                        if (this.isValidPosition(newRow, newCol) &&
+                            this.board[newRow][newCol] === player) {
+                            count++;
+                        } else {
+                            break;
+                        }
+                    }
+
+                    // 向相反方向检查
+                    for (let i = 1; i < 5; i++) {
+                        const newRow = row - dx * i;
+                        const newCol = col - dy * i;
+                        if (this.isValidPosition(newRow, newCol) &&
+                            this.board[newRow][newCol] === player) {
+                            count++;
+                        } else {
+                            break;
+                        }
+                    }
+
+                    if (count >= 5) {
+                        return true;
+                    }
+                }
+
+                return false;
+            }
+
+            checkDraw() {
+                return this.moveHistory.length === this.boardSize * this.boardSize;
+            }
+
+            isValidPosition(row, col) {
+                return row >= 0 && row < this.boardSize &&
+                       col >= 0 && col < this.boardSize;
+            }
+
+            endGame(winner) {
+                this.gameStatus = 'ended';
+
+                if (winner === 0) {
+                    this.log('游戏结束: 平局！');
+                    alert('平局！');
+                } else {
+                    const winnerName = winner === 1 ? '黑棋' : '白棋';
+                    this.log(`游戏结束: ${winnerName}获胜！`);
+                    alert(`${winnerName}获胜！`);
+                }
+
+                this.updateStatus();
+            }
+
+            updateStatus() {
+                const statusElement = document.getElementById('gameStatus');
+                if (this.gameStatus === 'waiting') {
+                    statusElement.textContent = '游戏状态: 等待开始';
+                } else if (this.gameStatus === 'playing') {
+                    const playerName = this.currentPlayer === 1 ? '黑棋' : '白棋';
+                    statusElement.textContent = `游戏状态: ${playerName}回合`;
+                } else {
+                    statusElement.textContent = '游戏状态: 已结束';
+                }
+            }
+
+            start() {
+                this.gameStatus = 'playing';
+                this.updateStatus();
+                this.log('游戏开始');
+            }
+
+            reset() {
+                this.initBoard();
+                this.currentPlayer = 1;
+                this.gameStatus = 'waiting';
+                this.moveHistory = [];
+                this.drawBoard();
+                this.updateStatus();
+                this.log('游戏重置');
+            }
+
+            undo() {
+                if (this.moveHistory.length === 0 || this.gameStatus !== 'playing') {
+                    this.log('无法悔棋');
+                    return;
+                }
+
+                const lastMove = this.moveHistory.pop();
+                this.board[lastMove.row][lastMove.col] = 0;
+
+                // 切换回正确的玩家
+                this.currentPlayer = this.currentPlayer === 1 ? 2 : 1;
+
+                this.drawBoard();
+                this.updateStatus();
+                this.log('悔棋完成');
+            }
+        }
+
+        let game = null;
+
+        function startGame() {
+            if (!game) {
+                game = new SimpleGomoku();
+            }
+            game.start();
+        }
+
+        function resetGame() {
+            if (!game) {
+                game = new SimpleGomoku();
+            } else {
+                game.reset();
+            }
+        }
+
+        function undoMove() {
+            if (game) {
+                game.undo();
+            }
+        }
+
+        // 初始化游戏
+        window.addEventListener('load', () => {
+            game = new SimpleGomoku();
+        });
+    </script>
+</body>
+</html>
